@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+.coverage
+.env
+*.pem
+tests
+k8s
+terraform
+monitoring
+docs
+*.md

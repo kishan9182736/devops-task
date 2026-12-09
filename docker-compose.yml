@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: "1.0.0"
+    image: devops-task:local
+    container_name: devops-app
+    ports:
+      - "8080:8000"
+    environment:
+      PORT: "8000"
+      LOG_LEVEL: "INFO"
+      ENVIRONMENT: "local"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
