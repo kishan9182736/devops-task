@@ -1,0 +1,38 @@
+groups:
+  - name: app-and-host-alerts
+    rules:
+      - alert: AppInstanceDown
+        expr: up{job="app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "App instance {{ $labels.instance }} is down"
+          description: "Prometheus could not scrape the app for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: sum(rate(http_errors_total{job="app"}[5m])) / sum(rate(http_requests_total{job="app"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of requests are failing (5xx)"
+          description: "Error ratio has been above 5% for 5 minutes."
+
+      - alert: HostDiskUsageHigh
+        expr: 100 - (node_filesystem_avail_bytes{job="node",fstype!~"tmpfs|overlay|squashfs|devtmpfs|fuse.*",mountpoint!~"/mnt/.*|/usr/lib/wsl/.*"} / node_filesystem_size_bytes{job="node",fstype!~"tmpfs|overlay|squashfs|devtmpfs|fuse.*",mountpoint!~"/mnt/.*|/usr/lib/wsl/.*"} * 100) > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk {{ $labels.mountpoint }} is more than 80% full"
+          description: "Disk usage has stayed above 80% for 10 minutes."
+
+      - alert: ContainerMemoryNearLimit
+        expr: (container_memory_working_set_bytes{job="cadvisor",name!=""} / on(name) (container_spec_memory_limit_bytes{job="cadvisor",name!=""} > 0)) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Container {{ $labels.name }} is using over 90% of its memory limit"
+          description: "It may be killed (OOM) soon."
