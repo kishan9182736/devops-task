@@ -27,3 +27,7 @@ def test_metrics():
     assert "http_requests_total" in r.text
     assert "http_request_duration_seconds_bucket" in r.text
     assert "http_errors_total" in r.text
+
+
+def test_error_endpoint_disabled_by_default():
+    assert client.get("/error").status_code == 404
