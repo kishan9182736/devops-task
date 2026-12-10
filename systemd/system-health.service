@@ -1,0 +1,13 @@
+[Unit]
+Description=Server health check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/system_health.sh --log /var/log/system_health/health_log.txt
+# Exit code 1 (warning) is not a service failure; exit code 2 (critical) is.
+SuccessExitStatus=1
+LogsDirectory=system_health
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

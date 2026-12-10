@@ -4,3 +4,4 @@ __pycache__/
 .coverage
 *.pem
 .ruff_cache/
+health_log.txt*

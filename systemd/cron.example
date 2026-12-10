@@ -1,0 +1,2 @@
+# Alternative to systemd: run every 5 minutes with cron (crontab -e)
+*/5 * * * * /usr/local/bin/system_health.sh --log /var/log/system_health/health_log.txt >/dev/null 2>&1
