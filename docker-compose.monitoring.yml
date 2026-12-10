@@ -33,6 +33,37 @@ services:
       - /var/lib/docker/:/var/lib/docker:ro
     restart: unless-stopped
 
+  loki-init:
+    image: busybox:1.37.0
+    user: root
+    command: ["chown", "-R", "10001:10001", "/loki"]
+    volumes:
+      - loki-data:/loki
+    restart: "no"
+
+  loki:
+    image: grafana/loki:3.6.0
+    container_name: loki
+    command:
+      - -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    depends_on:
+      loki-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.15.0
+    container_name: alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+    restart: unless-stopped
+
   grafana:
     image: grafana/grafana:12.4.2
     container_name: grafana
@@ -47,8 +78,10 @@ services:
       - "127.0.0.1:3000:3000"
     depends_on:
       - prometheus
+      - loki
     restart: unless-stopped
 
 volumes:
   prometheus-data:
+  loki-data:
   grafana-data:
