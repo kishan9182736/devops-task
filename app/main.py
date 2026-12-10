@@ -5,13 +5,14 @@ import sys
 import time
 
 import uvicorn
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 PORT = int(os.getenv("PORT", "8000"))
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 ENVIRONMENT = os.getenv("ENVIRONMENT", "local")
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
+ENABLE_FAULTS = os.getenv("ENABLE_FAULTS", "false").lower() == "true"
 
 
 class JsonFormatter(logging.Formatter):
@@ -58,7 +59,8 @@ async def observe(request: Request, call_next):
         LATENCY.labels(request.method, path).observe(duration)
         if status >= 500:
             ERRORS.labels(request.method, path).inc()
-        logger.info(
+        logger.log(
+            logging.ERROR if status >= 500 else logging.INFO,
             "request",
             extra={"fields": {
                 "method": request.method,
@@ -77,6 +79,13 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+if ENABLE_FAULTS:
+    # Test-only endpoint, off by default. Used to demonstrate alerting and troubleshooting.
+    @app.get("/error")
+    def error():
+        raise HTTPException(status_code=500, detail="simulated failure")
 
 
 @app.get("/metrics")
