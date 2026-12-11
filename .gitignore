@@ -5,3 +5,8 @@ __pycache__/
 *.pem
 .ruff_cache/
 health_log.txt*
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+backend_override.tf
