@@ -1,0 +1,27 @@
+=== 1. First deploy: 1.0.0 ===
+Previous image: none
+New image:      devops-task:1.0.0
+Smoke test passed (attempt 3)
+Deployed devops-task:1.0.0
+
+=== 2. Update to 1.1.0 ===
+Previous image: devops-task:1.0.0
+New image:      devops-task:1.1.0
+Smoke test passed (attempt 2)
+Deployed devops-task:1.1.0
+{"message":"Hello from DevOps Task!","status":"running","version":"1.1.0"}
+
+=== 3. Deploy a BROKEN image (no /health): must roll back to 1.1.0 ===
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Previous image: devops-task:1.1.0
+New image:      devops-task:broken
+Smoke test FAILED after 4 attempts
+Deployment of devops-task:broken failed; rolling back
+Smoke test passed (attempt 3)
+Rolled back to devops-task:1.1.0
+deploy script exit code: 1
+Image running after rollback: devops-task:1.1.0
+{"message":"Hello from DevOps Task!","status":"running","version":"1.1.0"}
