@@ -1,0 +1,33 @@
+=== EC2 instance ===
+-------------------------------------------------------------------------
+|                           DescribeInstances                           |
++----------------------+-----------+----------+-------------------------+
+|  i-00000000000000001 |  m5.large |  running |  ami-0000000000000004c  |
++----------------------+-----------+----------+-------------------------+
+=== CloudWatch log group and retention ===
+--------------------------------
+|       DescribeLogGroups      |
++------------------------+-----+
+|  /devops-task/staging  |  14 |
++------------------------+-----+
+=== Security group: open ports ===
+-------------------------
+|DescribeSecurityGroups |
++------+--------+-------+
+|  8080|  8080  |  tcp  |
++------+--------+-------+
+=== IAM role ===
+devops-task-staging-role
+{
+    "PolicyNames": [
+        "write-container-logs"
+    ]
+}
+{
+    "AttachedPolicies": [
+        {
+            "PolicyName": "AmazonSSMManagedInstanceCore",
+            "PolicyArn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+# Copy to ../backend_override.tf when working against the emulator.
+# The emulator keeps state in memory, so a local state file is used instead of S3.
+terraform {
+  backend "local" {
+    path = "emulator.tfstate"
+  }
+}
